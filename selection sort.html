@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <canvas id="myCanvas">
+import React, { useState, useEffect } from 'react';
+import { RefreshCw, Play, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
+
+const SelectionSortGame = () => {
+  // 遊戲狀態定義
+  const [numbers, setNumbers] = useState([]);
+  const [sortedIndex, setSortedIndex] = useState(0); // 目前已排序到第幾個位置
+  const [selectedId, setSelectedId] = useState(null); // 目前選中的最小值 ID
+  const [history, setHistory] = useState([]);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('info'); // info, success, error
+  const [isComplete, setIsComplete] = useState(false);
+
+  // 初始化遊戲
+  const startNewGame = () => {
+    const newNumbers = Array.from({ length: 5 }, (_, i) => ({
+      id: i,
+      value: Math.floor(Math.random() * 99) + 1, // 1-99 的隨機整數
+    }));
+    setNumbers(newNumbers);
+    setSortedIndex(0);
+    setSelectedId(null);
+    setHistory([]);
+    setIsComplete(false);
+    setMessage('步驟 1：請找出「白色未排序區域」中，數字最小的卡片並點擊它。');
+    setMessageType('info');
+  };
+
+  useEffect(() => {
+    startNewGame();
+  }, []);
+
+  // 處理卡片點擊
+  const handleCardClick = (clickedId, clickedIndex) => {
+    if (isComplete) return;
+
+    // 如果點擊的是已經排序好的區域 (綠色)，則無效
+    if (clickedIndex < sortedIndex) {
+      setMessage('這張卡片已經排序好囉，不用再動它了！');
+      setMessageType('error');
+      return;
+    }
+
+    // 階段 1: 還沒選最小值，現在正在選最小值
+    if (selectedId === null) {
+      // 找出未排序區域真正的最小值
+      const unsortedSlice = numbers.slice(sortedIndex);
+      const minVal = Math.min(...unsortedSlice.map(n => n.value));
+      const clickedCard = numbers.find(n => n.id === clickedId);
+
+      if (clickedCard.value === minVal) {
+        setSelectedId(clickedId);
+        setMessage(`選得好！最小的是 ${minVal}。步驟 2：現在請點擊「未排序區域的第一個位置」（第 ${sortedIndex + 1} 格）來進行交換。`);
+        setMessageType('success');
+      } else {
+        setMessage(`哎呀！${clickedCard.value} 不是剩餘數字中最小的喔，再找找看！`);
+        setMessageType('error');
+      }
+    } 
+    // 階段 2: 已經選了最小值，現在要選目標位置進行交換
+    else {
+      // 目標位置必須是當前未排序的第一個位置 (sortedIndex)
+      if (clickedIndex === sortedIndex) {
+        performSwap(clickedIndex);
+      } else {
+        // 如果點了其他位置，提示錯誤
+        // 特例：如果使用者點了別的卡片，但不是目標位置，我們可以提示，或者讓他重選最小值（這裡設計為提示錯誤）
+        setMessage(`請點擊未排序區域的第一個位置（目前是第 ${sortedIndex + 1} 格）！`);
+        setMessageType('error');
+      }
+    }
+  };
+
+  // 執行交換邏輯
+  const performSwap = (targetIndex) => {
+    const newNumbers = [...numbers];
+    
+    // 找出目前選中的最小值原本在哪個位置
+    const originalIndex = newNumbers.findIndex(n => n.id === selectedId);
+    const minValue = newNumbers[originalIndex].value;
+    const targetValue = newNumbers[targetIndex].value;
+
+    // 交換
+    [newNumbers[targetIndex], newNumbers[originalIndex]] = [newNumbers[originalIndex], newNumbers[targetIndex]];
+
+    setNumbers(newNumbers);
+    
+    // 紀錄歷史
+    const roundLog = {
+      round: sortedIndex + 1,
+      arrayState: [...newNumbers], // 複製當前狀態
+      desc: minValue === targetValue 
+            ? `回合 ${sortedIndex + 1}: 最小值 ${minValue} 已經在正確位置，無需交換。` 
+            : `回合 ${sortedIndex + 1}: 將最小值 ${minValue} 與 ${targetValue} 交換。`
+    };
+    setHistory([...history, roundLog]);
+
+    // 更新進度
+    const nextIndex = sortedIndex + 1;
+    setSortedIndex(nextIndex);
+    setSelectedId(null);
+
+    // 檢查是否完成
+    // 注意：選擇排序法做到倒數第二個其實就排完了，但為了教學完整性，我們讓 index 跑到 length-1
+    if (nextIndex >= numbers.length - 1) {
+      setIsComplete(true);
+      setMessage('恭喜！數列已經完成遞增排序！');
+      setMessageType('success');
+      // 自動補上最後一回合的狀態（如果需要全綠）
+      setSortedIndex(numbers.length);
+    } else {
+      setMessage('步驟 1：請繼續找出剩下未排序區域中的最小值。');
+      setMessageType('info');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-800">
+      <div className="max-w-5xl mx-auto">
+        
+        {/* 標題區 */}
+        <header className="flex flex-col md:flex-row justify-between items-center mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold text-blue-600 flex items-center gap-2">
+              <span className="bg-blue-600 text-white p-2 rounded-lg text-xl">
+                <ArrowRight size={24} />
+              </span>
+              選擇排序法挑戰
+            </h1>
+            <p className="text-slate-500 mt-2">
+              觀念：每次從未排序的數字中挑出最小的，放到未排序的最前面。
+            </p>
+          </div>
+          <button 
+            onClick={startNewGame}
+            className="mt-4 md:mt-0 flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-full font-bold transition-all shadow-md active:scale-95"
+          >
+            <RefreshCw size={20} />
+            重新出題
+          </button>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* 左側互動區 */}
+          <div className="lg:col-span-2 space-y-6">
+            
+            {/* 提示訊息 */}
+            <div className={`p-4 rounded-xl flex items-start gap-3 border-l-4 shadow-sm transition-colors duration-300
+              ${messageType === 'error' ? 'bg-red-50 border-red-500 text-red-700' : 
+                messageType === 'success' ? 'bg-green-50 border-green-500 text-green-700' : 
+                'bg-blue-50 border-blue-500 text-blue-700'}`}>
+              <div className="mt-1">
+                {messageType === 'error' && <AlertCircle size={20} />}
+                {messageType === 'success' && <CheckCircle size={20} />}
+                {messageType === 'info' && <Play size={20} />}
+              </div>
+              <div className="font-medium text-lg">{message}</div>
+            </div>
+
+            {/* 卡片容器 */}
+            <div className="bg-white p-8 rounded-2xl shadow-lg border border-slate-200 min-h-[300px] flex flex-col justify-center items-center relative overflow-hidden">
+              {/* 標籤指示 */}
+              <div className="absolute top-4 left-0 w-full flex justify-between px-8 text-sm font-bold text-slate-400 uppercase tracking-wider">
+                <span>當前數列</span>
+                {isComplete && <span className="text-green-500 flex items-center gap-1"><CheckCircle size={16}/> 完成</span>}
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-4 mt-6">
+                {numbers.map((num, index) => {
+                  const isSorted = index < sortedIndex;
+                  const isSelected = num.id === selectedId;
+                  const isTarget = (!isSorted && index === sortedIndex && selectedId !== null);
+                  
+                  return (
+                    <div key={num.id} className="flex flex-col items-center gap-2">
+                      {/* 索引標籤 */}
+                      <span className="text-xs text-slate-400 font-mono">index {index}</span>
+                      
+                      {/* 數字卡片 */}
+                      <button
+                        onClick={() => handleCardClick(num.id, index)}
+                        disabled={isComplete}
+                        className={`
+                          relative w-20 h-28 md:w-24 md:h-32 text-3xl md:text-4xl font-bold rounded-xl shadow-md transition-all duration-300 transform border-b-4
+                          flex items-center justify-center
+                          ${isSorted 
+                            ? 'bg-green-100 text-green-700 border-green-300 cursor-default' 
+                            : 'bg-white text-slate-700 border-slate-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer'}
+                          ${isSelected 
+                            ? 'ring-4 ring-blue-400 border-blue-500 bg-blue-50 -translate-y-2 scale-105 z-10' 
+                            : ''}
+                          ${isTarget
+                            ? 'ring-4 ring-dashed ring-amber-300 bg-amber-50'
+                            : ''}
+                        `}
+                      >
+                        {num.value}
+                        
+                        {/* 狀態標籤 icon */}
+                        {isSorted && (
+                          <div className="absolute top-2 right-2 text-green-500">
+                            <CheckCircle size={16} />
+                          </div>
+                        )}
+                        {isSelected && (
+                          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-500 text-white text-xs py-1 px-2 rounded-full whitespace-nowrap shadow-sm">
+                            最小值
+                          </div>
+                        )}
+                        {isTarget && (
+                           <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-amber-500 text-xs font-bold whitespace-nowrap animate-bounce">
+                             點這裡交換
+                           </div>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              
+              {/* 圖例說明 */}
+              <div className="mt-12 flex gap-6 text-sm text-slate-500">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-green-100 border border-green-300 rounded"></div>
+                  <span>已排序</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-white border border-slate-300 rounded"></div>
+                  <span>未排序</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-blue-50 border border-blue-400 rounded"></div>
+                  <span>目前選中 (Min)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 右側紀錄區 */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col h-full max-h-[600px]">
+              <div className="bg-slate-100 p-4 border-b border-slate-200">
+                <h2 className="font-bold text-slate-700 flex items-center gap-2">
+                  <RefreshCw size={18} />
+                  排序過程紀錄
+                </h2>
+              </div>
+              
+              <div className="p-4 overflow-y-auto flex-1 space-y-4">
+                {history.length === 0 ? (
+                  <div className="text-center text-slate-400 py-10 italic">
+                    尚未開始排序，請依照左側指示操作...
+                  </div>
+                ) : (
+                  history.map((log, idx) => (
+                    <div key={idx} className="bg-slate-50 rounded-lg p-3 border border-slate-100 text-sm animate-fadeIn">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded text-xs">Round {log.round}</span>
+                      </div>
+                      <p className="text-slate-600 mb-2 font-medium">{log.desc}</p>
+                      <div className="flex gap-1">
+                        {log.arrayState.map((n, i) => (
+                          <div 
+                            key={i} 
+                            className={`w-6 h-8 flex items-center justify-center text-xs font-bold rounded border
+                              ${i < log.round ? 'bg-green-100 border-green-200 text-green-700' : 'bg-white border-slate-200 text-slate-400'}
+                            `}
+                          >
+                            {n.value}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SelectionSortGame;
+    </canvas>
+    <script src="script.js">
+
+    </script>
+</body>
+</html>
