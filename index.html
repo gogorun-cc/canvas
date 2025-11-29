@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>未來程式實驗室 | 國中資訊科技專站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        /* 自定義浮動動畫 */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        
+        @keyframes float-reverse {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(15px) rotate(-5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .animate-float-delayed {
+            animation: float-reverse 7s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        /* 打字機游標效果 */
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* 漸層文字 */
+        .text-gradient {
+            background: linear-gradient(to right, #4f46e5, #9333ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* 卡片懸停效果加強 */
+        .tech-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tech-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- 導航列 -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white text-xl font-bold shadow-lg">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-wide text-slate-800">未來程式<span class="text-indigo-600">實驗室</span></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#courses" class="text-slate-600 hover:text-indigo-600 font-medium transition-colors">課程模組</a>
+                    <a href="#showcase" class="text-slate-600 hover:text-indigo-600 font-medium transition-colors">學生作品</a>
+                    <a href="#quiz" class="text-slate-600 hover:text-indigo-600 font-medium transition-colors">每日挑戰</a>
+                    <a href="#news" class="text-slate-600 hover:text-indigo-600 font-medium transition-colors">最新公告</a>
+                    <button class="bg-indigo-600 text-white px-5 py-2 rounded-full font-medium hover:bg-indigo-700 transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                        登入教室
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-indigo-600 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 absolute w-full shadow-lg">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#courses" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50">課程模組</a>
+                <a href="#showcase" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50">學生作品</a>
+                <a href="#quiz" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50">每日挑戰</a>
+                <a href="#news" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50">最新公告</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero 區域 -->
+    <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+        <!-- 背景裝飾 -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+            <div class="absolute top-20 right-10 text-indigo-100 text-9xl animate-float opacity-50"><i class="fas fa-code"></i></div>
+            <div class="absolute bottom-20 left-10 text-purple-100 text-8xl animate-float-delayed opacity-50"><i class="fas fa-microchip"></i></div>
+            <div class="absolute top-40 left-1/4 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+            <div class="absolute top-40 right-1/4 w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style="animation-delay: 2s"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 text-sm font-semibold mb-6 border border-indigo-100 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                資訊科技 • 創客教育 • 運算思維
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-black tracking-tight mb-6 text-slate-800">
+                用程式碼 <br class="hidden md:block" />
+                <span class="text-gradient" id="typing-text">創造你的未來</span><span class="cursor-blink text-indigo-600">|</span>
+            </h1>
+            
+            <p class="mt-4 text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+                這裡不是枯燥的教室，而是你的創意發射台。從 Python 到 AI 人工智慧，從 Micro:bit 到物聯網，讓我們一起解鎖科技的超能力！
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#courses" class="px-8 py-4 rounded-full bg-indigo-600 text-white font-bold text-lg shadow-lg hover:bg-indigo-700 hover:shadow-indigo-500/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                    <i class="fas fa-play-circle"></i> 開始探索
+                </a>
+                <a href="#quiz" class="px-8 py-4 rounded-full bg-white text-slate-700 font-bold text-lg border-2 border-slate-200 hover:border-indigo-600 hover:text-indigo-600 transition-all flex items-center justify-center gap-2">
+                    <i class="fas fa-brain"></i> 挑戰測驗
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 課程模組卡片 (Courses) -->
+    <section id="courses" class="py-20 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-4">探索四大領域</h2>
+                <p class="text-slate-500 text-lg">選擇你有興趣的主題，開始你的學習旅程</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Card 1: Programming -->
+                <div class="tech-card group bg-white rounded-2xl p-8 border border-slate-100 shadow-sm hover:border-blue-200 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                    <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 text-2xl mb-6 relative z-10">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">程式設計</h3>
+                    <p class="text-slate-500 mb-4 text-sm leading-relaxed">學習 Python 與 Scratch，培養邏輯運算思維，寫出你的第一個程式。</p>
+                    <a href="#" class="text-blue-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                        前往課程 <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Card 2: Maker/Hardware -->
+                <div class="tech-card group bg-white rounded-2xl p-8 border border-slate-100 shadow-sm hover:border-orange-200 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-2xl mb-6 relative z-10">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">硬體創客</h3>
+                    <p class="text-slate-500 mb-4 text-sm leading-relaxed">玩轉 Micro:bit 與 Arduino，結合感測器，動手打造智慧生活小物。</p>
+                    <a href="#" class="text-orange-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                        前往課程 <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Card 3: AI -->
+                <div class="tech-card group bg-white rounded-2xl p-8 border border-slate-100 shadow-sm hover:border-purple-200 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                    <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 text-2xl mb-6 relative z-10">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">人工智慧</h3>
+                    <p class="text-slate-500 mb-4 text-sm leading-relaxed">認識機器學習與生成式 AI，體驗未來的科技力量，並學習如何應用。</p>
+                    <a href="#" class="text-purple-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                        前往課程 <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Card 4: Internet Safety -->
+                <div class="tech-card group bg-white rounded-2xl p-8 border border-slate-100 shadow-sm hover:border-emerald-200 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                    <div class="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 text-2xl mb-6 relative z-10">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">資訊素養</h3>
+                    <p class="text-slate-500 mb-4 text-sm leading-relaxed">網路安全、著作權與資訊倫理，成為負責任的數位公民。</p>
+                    <a href="#" class="text-emerald-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                        前往課程 <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 互動測驗區 (Quiz) -->
+    <section id="quiz" class="py-20 bg-slate-50">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100 flex flex-col md:flex-row">
+                <!-- 左側：裝飾與標題 -->
+                <div class="md:w-1/3 bg-indigo-600 p-8 flex flex-col justify-center items-center text-center text-white relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-full opacity-10">
+                        <i class="fas fa-question absolute top-4 left-4 text-4xl"></i>
+                        <i class="fas fa-lightbulb absolute bottom-4 right-4 text-6xl"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-2xl mb-4 mx-auto backdrop-blur-sm">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">每日腦力激盪</h3>
+                        <p class="text-indigo-100 text-sm">測試你的科技知識，看看你能答對幾題！</p>
+                    </div>
+                </div>
+
+                <!-- 右側：測驗內容 -->
+                <div class="md:w-2/3 p-8 md:p-12">
+                    <div id="quiz-container">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Question <span id="q-number">1</span></span>
+                            <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded" id="score-badge">Score: 0</span>
+                        </div>
+                        
+                        <h4 class="text-xl font-bold text-slate-800 mb-6 min-h-[60px]" id="q-text">
+                            載入題目中...
+                        </h4>
+                        
+                        <div class="space-y-3" id="q-options">
+                            <!-- Options will be injected here -->
+                        </div>
+
+                        <div id="feedback-area" class="mt-4 hidden p-4 rounded-lg text-sm font-bold"></div>
+                        
+                        <button id="next-btn" class="mt-6 w-full py-3 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-900 transition-colors hidden">
+                            下一題 <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 學生作品展示 (Showcase) -->
+    <section id="showcase" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">同學作品牆</h2>
+                    <p class="text-slate-500">看看其他人做出了什麼超酷的東西！</p>
+                </div>
+                <a href="#" class="hidden md:block text-indigo-600 font-bold hover:underline">查看更多作品</a>
+            </div>
+
+            <!-- Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Work 1 -->
+                <div class="group cursor-pointer">
+                    <div class="aspect-video bg-slate-100 rounded-xl overflow-hidden mb-4 relative">
+                        <div class="absolute inset-0 bg-slate-800/0 group-hover:bg-slate-800/10 transition-colors flex items-center justify-center">
+                             <!-- Placeholder Visual -->
+                             <div class="text-center">
+                                <i class="fas fa-gamepad text-4xl text-slate-300 group-hover:scale-110 transition-transform duration-300"></i>
+                             </div>
+                        </div>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800 group-hover:text-indigo-600 transition-colors">迷宮逃脫遊戲</h4>
+                            <p class="text-sm text-slate-500">Designed by 701 陳小明</p>
+                        </div>
+                        <span class="px-2 py-1 bg-blue-100 text-blue-600 text-xs font-bold rounded">Scratch</span>
+                    </div>
+                </div>
+
+                <!-- Work 2 -->
+                <div class="group cursor-pointer">
+                    <div class="aspect-video bg-slate-100 rounded-xl overflow-hidden mb-4 relative">
+                        <div class="absolute inset-0 bg-slate-800/0 group-hover:bg-slate-800/10 transition-colors flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="fas fa-temperature-high text-4xl text-slate-300 group-hover:scale-110 transition-transform duration-300"></i>
+                             </div>
+                        </div>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800 group-hover:text-indigo-600 transition-colors">智慧溫度感測器</h4>
+                            <p class="text-sm text-slate-500">Designed by 803 林小華</p>
+                        </div>
+                        <span class="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-bold rounded">Micro:bit</span>
+                    </div>
+                </div>
+
+                <!-- Work 3 -->
+                <div class="group cursor-pointer">
+                    <div class="aspect-video bg-slate-100 rounded-xl overflow-hidden mb-4 relative">
+                        <div class="absolute inset-0 bg-slate-800/0 group-hover:bg-slate-800/10 transition-colors flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="fas fa-chart-line text-4xl text-slate-300 group-hover:scale-110 transition-transform duration-300"></i>
+                             </div>
+                        </div>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800 group-hover:text-indigo-600 transition-colors">班級成績分析程式</h4>
+                            <p class="text-sm text-slate-500">Designed by 905 張大同</p>
+                        </div>
+                        <span class="px-2 py-1 bg-yellow-100 text-yellow-600 text-xs font-bold rounded">Python</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center md:hidden">
+                 <a href="#" class="text-indigo-600 font-bold hover:underline">查看更多作品</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 最新公告 (News) -->
+    <section id="news" class="py-20 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-5xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-slate-800 mb-10">最新實驗室公告</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center gap-4">
+                    <div class="flex-shrink-0 flex flex-col items-center justify-center w-16 h-16 bg-indigo-50 rounded-lg text-indigo-600">
+                        <span class="text-xs font-bold uppercase">NOV</span>
+                        <span class="text-2xl font-bold">29</span>
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-red-100 text-red-600 text-xs font-bold rounded-full">重要</span>
+                            <h3 class="font-bold text-lg text-slate-800">校內資訊競賽開始報名！</h3>
+                        </div>
+                        <p class="text-slate-500 text-sm">想要展現你的打字速度或是程式能力嗎？趕快找老師報名參加本學期的資訊大賽。</p>
+                    </div>
+                    <button class="text-indigo-600 font-bold text-sm hover:underline whitespace-nowrap">閱讀更多</button>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center gap-4">
+                    <div class="flex-shrink-0 flex flex-col items-center justify-center w-16 h-16 bg-slate-50 rounded-lg text-slate-500">
+                        <span class="text-xs font-bold uppercase">NOV</span>
+                        <span class="text-2xl font-bold">25</span>
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-blue-100 text-blue-600 text-xs font-bold rounded-full">課程</span>
+                            <h3 class="font-bold text-lg text-slate-800">八年級 AI 生成圖像課程所需軟體</h3>
+                        </div>
+                        <p class="text-slate-500 text-sm">請八年級同學參考教學資源區，預先註冊 Canva 或 Bing Image Creator 帳號。</p>
+                    </div>
+                    <button class="text-indigo-600 font-bold text-sm hover:underline whitespace-nowrap">閱讀更多</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4 text-white">
+                        <i class="fas fa-rocket text-indigo-400"></i>
+                        <span class="font-bold text-lg">未來程式實驗室</span>
+                    </div>
+                    <p class="text-sm text-slate-400">致力於培養學生的運算思維與解決問題的能力，讓科技成為你最強的工具。</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold mb-4">常用連結</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition-colors">課程大綱</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">教學資源下載</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">線上編譯器</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4">相關網站</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition-colors">Scratch 官網</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Code.org</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">教育部資訊網</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4">聯絡我們</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><i class="fas fa-map-marker-alt w-5"></i> 科技大樓 3F 電腦教室</li>
+                        <li><i class="fas fa-envelope w-5"></i> teacher@school.edu.tw</li>
+                    </ul>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-white"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white"><i class="fab fa-youtube fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-12 pt-8 text-center text-sm text-slate-500">
+                &copy; 2023-2024 Junior High School IT Lab. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript 邏輯 -->
+    <script>
+        // --- 1. Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // --- 2. Typing Effect for Hero ---
+        const phrases = ["創造你的未來", "解決生活問題", "改變這個世界", "實現你的夢想"];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typeSpeed = 100;
+        const deleteSpeed = 50;
+        const pauseTime = 2000;
+        const typingElement = document.getElementById('typing-text');
+
+        function type() {
+            const currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                typingElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let delta = isDeleting ? deleteSpeed : typeSpeed;
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                delta = pauseTime;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                delta = 500;
+            }
+
+            setTimeout(type, delta);
+        }
+
+        document.addEventListener('DOMContentLoaded', type);
+
+        // --- 3. Interactive Quiz Logic ---
+        const questions = [
+            {
+                text: "Python 中，用來輸出文字到螢幕上的指令是？",
+                options: ["input()", "print()", "show()", "output()"],
+                correct: 1
+            },
+            {
+                text: "哪一種硬體常被稱為「微型電腦」，適合初學者學習？",
+                options: ["Micro:bit", "顯示卡", "硬碟", "滑鼠"],
+                correct: 0
+            },
+            {
+                text: "在網路世界中，隨意下載來路不明的軟體可能會？",
+                options: ["讓電腦變快", "獲得獎金", "中毒或洩漏個資", "增加記憶體"],
+                correct: 2
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let quizFinished = false;
+
+        const qText = document.getElementById('q-text');
+        const qOptions = document.getElementById('q-options');
+        const qNumber = document.getElementById('q-number');
+        const scoreBadge = document.getElementById('score-badge');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+
+        function loadQuestion() {
+            if(quizFinished) return;
+            
+            feedbackArea.classList.add('hidden');
+            feedbackArea.classList.remove('bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+            nextBtn.classList.add('hidden');
+            
+            const q = questions[currentQ];
+            qText.textContent = q.text;
+            qNumber.textContent = currentQ + 1;
+            
+            qOptions.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left px-5 py-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 transition-all font-medium text-slate-600";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                qOptions.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            // Disable all buttons
+            const buttons = qOptions.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedIndex === questions[currentQ].correct;
+            
+            if (isCorrect) {
+                btnElement.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                btnElement.classList.remove('hover:bg-indigo-50', 'text-slate-600');
+                feedbackArea.textContent = "答對了！太棒了 🎉";
+                feedbackArea.classList.add('bg-green-100', 'text-green-700', 'block');
+                score++;
+                scoreBadge.textContent = `Score: ${score}`;
+            } else {
+                btnElement.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                btnElement.classList.remove('hover:bg-indigo-50', 'text-slate-600');
+                
+                // Highlight correct answer
+                buttons[questions[currentQ].correct].classList.add('bg-green-100', 'border-green-500', 'text-green-700');
+                
+                feedbackArea.textContent = "答錯囉！再接再厲 💪";
+                feedbackArea.classList.add('bg-red-100', 'text-red-700', 'block');
+            }
+            
+            feedbackArea.classList.remove('hidden');
+
+            if (currentQ < questions.length - 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.textContent = "完成測驗";
+                nextBtn.classList.remove('hidden');
+                nextBtn.onclick = finishQuiz;
+            }
+        }
+
+        nextBtn.onclick = () => {
+            currentQ++;
+            loadQuestion();
+        };
+
+        function finishQuiz() {
+            quizFinished = true;
+            qText.innerHTML = `測驗結束！<br>你的得分是 ${score} / ${questions.length}`;
+            qOptions.innerHTML = `
+                <div class="text-center py-8">
+                    <div class="text-6xl mb-4">${score === 3 ? '🏆' : (score > 1 ? '😎' : '📚')}</div>
+                    <button onclick="location.reload()" class="px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700">重新挑戰</button>
+                </div>
+            `;
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+        }
+
+        // Initialize Quiz
+        loadQuestion();
+
+    </script>
+</body>
+</html>
